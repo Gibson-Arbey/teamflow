@@ -1,5 +1,7 @@
 package co.model.shared;
 
+import co.model.shared.exception.InvalidFileException;
+
 public record FileResource(
         String filename,
         String contentType,
@@ -7,15 +9,15 @@ public record FileResource(
 ) {
     public FileResource {
         if (filename == null || filename.isBlank()) {
-            throw new IllegalArgumentException("Filename is required");
+            throw new InvalidFileException("Filename is required");
         }
 
         if (content == null || content.length == 0) {
-            throw new IllegalArgumentException("File content is required");
+            throw new InvalidFileException("File content is required");
         }
 
         if (contentType == null || contentType.isBlank()) {
-            throw new IllegalArgumentException("Content type is required");
+            throw new InvalidFileException("Content type is required");
         }
 
         content = content.clone();

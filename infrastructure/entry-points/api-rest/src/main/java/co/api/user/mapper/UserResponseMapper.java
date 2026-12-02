@@ -10,7 +10,8 @@ public class UserResponseMapper {
                 user.getId(),
                 user.getUsername(),
                 user.getEmail().value(),
-                user.getStatus().name()
+                user.getStatus().name(),
+                user.getUserImage().value()
         );
     }
 }

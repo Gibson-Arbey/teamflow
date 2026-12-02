@@ -1,5 +1,6 @@
 package co.model.user;
 
+import co.model.shared.FileLocation;
 import co.model.shared.FileResource;
 import co.model.user.valueobject.Email;
 import co.model.user.valueobject.Password;
@@ -15,9 +16,9 @@ public class User {
     private final Email email;
     private final Password password;
     private final UserStatus status;
-    private final FileResource userImage;
+    private final FileLocation userImage;
 
-    private User(UUID id, String username, Email email, Password password, UserStatus status, FileResource userImage) {
+    private User(UUID id, String username, Email email, Password password, UserStatus status, FileLocation userImage) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -26,11 +27,11 @@ public class User {
         this.userImage = userImage;
     }
 
-    public  static User create(String username, Email email, Password password, UserStatus status, FileResource userImage) {
-        return  new User(UUID.randomUUID(), username, email, password, status, userImage);
+    public  static User create(String username, Email email, Password password, FileLocation userImage) {
+        return  new User(UUID.randomUUID(), username, email, password, UserStatus.ACTIVE, userImage);
     }
 
-    public static  User restore(UUID id, String username, Email email, Password password, UserStatus status, FileResource userImage) {
+    public static  User restore(UUID id, String username, Email email, Password password, UserStatus status, FileLocation userImage) {
         return  new User(id, username, email, password, status, userImage);
     }
 }

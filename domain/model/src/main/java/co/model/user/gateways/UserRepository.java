@@ -14,5 +14,7 @@ public interface UserRepository {
 
     boolean existsById(UUID id);
 
+    boolean existsByEmail(String email);
+
     void updateStatus(UUID id, String status);
 }

@@ -1,17 +1,72 @@
 package co.usecase.user;
 
+import co.model.shared.FileLocation;
 import co.model.shared.FileResource;
+import co.model.shared.gateways.FileResourceRepository;
 import co.model.user.User;
+import co.model.user.gateways.PasswordEncoderRepository;
 import co.model.user.gateways.UserRepository;
+import co.model.user.valueobject.Email;
+import co.model.user.valueobject.Password;
 import co.usecase.user.command.RegisterUserCommand;
+import co.usecase.user.exception.EmailAlreadyExistsException;
+import co.usecase.user.policy.PasswordPolicy;
 import lombok.RequiredArgsConstructor;
+
 @RequiredArgsConstructor
 public class RegisterUserUseCase {
 
     private final UserRepository userRepository;
+    private final PasswordEncoderRepository passwordEncoderRepository;
+    private final FileResourceRepository fileResourceRepository;
 
     public User execute(RegisterUserCommand command, FileResource userImage){
-        // Implementation for registering a new user
-        return null;
+        if(userRepository.existsByEmail(command.email())) {
+            throw new EmailAlreadyExistsException("User with email " + command.email() + " already exists");
+        }
+
+        // Validaciones de dominio
+        Email email = new Email(command.email());
+        PasswordPolicy.validate(command.password());
+        Password password = new Password(passwordEncoderRepository.encode(command.password()));
+
+        // Guardar la imagen del usuario y obtener la ubicación del archivo
+        FileLocation imageLocation = uploadImage(userImage);
+
+        try {
+            User user = User.create(
+                    command.username(),
+                    email,
+                    password,
+                    imageLocation
+            );
+            return userRepository.save(user);
+        } catch (Exception exception) {
+            deleteUploadedImage(imageLocation, exception);
+            throw exception;
+        }
+
+    }
+
+    private FileLocation uploadImage(FileResource image) {
+        if (image == null) {
+            return null;
+        }
+
+        String location = fileResourceRepository.upload(image);
+
+        return new FileLocation(location);
+    }
+
+    private void deleteUploadedImage(FileLocation imageLocation, Exception originalException) {
+        if (imageLocation == null) {
+            return;
+        }
+
+        try {
+            fileResourceRepository.delete(imageLocation.value());
+        } catch (Exception cleanupException) {
+            originalException.addSuppressed(cleanupException);
+        }
     }
 }
