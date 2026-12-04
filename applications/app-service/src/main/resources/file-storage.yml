@@ -1,0 +1,4 @@
+app:
+  storage:
+    paths:
+      users: ./TeamFlow/storage/users

@@ -2,6 +2,7 @@ package co.api.config;
 
 import co.model.exception.DomainException;
 import co.model.exception.ErrorTypeEnum;
+import co.model.authentication.exception.AuthenticationTokenGenerationException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,20 @@ public class HandlerAdvice {
                 ex.getCode(),
                 ex.getErrorType(),
                 ex.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(AuthenticationTokenGenerationException.class)
+    public ProblemDetail handleAuthenticationTokenGenerationException(
+            AuthenticationTokenGenerationException ex,
+            HttpServletRequest request
+    ) {
+        log.error("Authentication token generation failed", ex);
+        return buildProblemDetail(
+                "TOKEN_GENERATION_FAILED",
+                ErrorTypeEnum.INTERNAL_SERVER_ERROR,
+                "Unable to complete authentication",
                 request
         );
     }

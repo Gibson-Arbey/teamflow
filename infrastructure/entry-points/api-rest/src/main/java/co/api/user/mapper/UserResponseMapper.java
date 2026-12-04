@@ -11,7 +11,7 @@ public class UserResponseMapper {
                 user.getUsername(),
                 user.getEmail().value(),
                 user.getStatus().name(),
-                user.getUserImage().value()
+                user.getUserImage() == null ? null : user.getUserImage().value()
         );
     }
 }

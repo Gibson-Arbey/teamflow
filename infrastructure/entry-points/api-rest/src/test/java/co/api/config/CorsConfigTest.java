@@ -2,19 +2,16 @@ package co.api.config;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.core.Ordered;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.filter.CorsFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringBootTest(classes = CorsConfig.class)
 class CorsConfigTest {
 
     private CorsConfig corsConfig;
@@ -25,31 +22,20 @@ class CorsConfigTest {
     }
 
     @Test
-    void testCorsFilter() {
+    void configuresCorsForBearerAndApiVersionHeaders() {
         List<String> origins = List.of("http://example.com", "http://another.com");
-        FilterRegistrationBean<CorsFilter> filterRegistrationBean = corsConfig.corsFilter(origins);
+        CorsConfigurationSource source = corsConfig.corsConfigurationSource(origins);
+        CorsConfiguration retrievedConfig = source.getCorsConfiguration(
+                new MockHttpServletRequest("OPTIONS", "/api/auth/login")
+        );
 
-        CorsFilter corsFilter = filterRegistrationBean.getFilter();
-
-        // Create a new UrlBasedCorsConfigurationSource to access the configuration
-        CorsConfiguration config = new CorsConfiguration();
-        config.setAllowCredentials(true);
-        config.setAllowedOrigins(origins);
-        config.setAllowedMethods(List.of("POST", "GET")); // TODO: Check others required methods
-        config.setAllowedHeaders(List.of(CorsConfiguration.ALL));
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-
-        CorsConfiguration retrievedConfig = source.getCorsConfigurations().get("/**");
-
-        assertNotNull(filterRegistrationBean);
-        assertEquals(Ordered.HIGHEST_PRECEDENCE, filterRegistrationBean.getOrder());
-        assertNotNull(corsFilter);
+        assertNotNull(source);
         assertNotNull(retrievedConfig);
         assertEquals(Boolean.TRUE, retrievedConfig.getAllowCredentials());
-        assertEquals(List.of("http://example.com", "http://another.com"), retrievedConfig.getAllowedOrigins());
-        assertEquals(List.of("POST", "GET"), retrievedConfig.getAllowedMethods());
-        assertEquals(List.of(CorsConfiguration.ALL), retrievedConfig.getAllowedHeaders());
+        assertEquals(origins, retrievedConfig.getAllowedOrigins());
+        assertEquals(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"), retrievedConfig.getAllowedMethods());
+        assertTrue(retrievedConfig.getAllowedHeaders().contains("Authorization"));
+        assertTrue(retrievedConfig.getAllowedHeaders().contains("X-Api-Version"));
+        assertEquals(List.of("WWW-Authenticate"), retrievedConfig.getExposedHeaders());
     }
 }

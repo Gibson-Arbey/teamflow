@@ -3,6 +3,8 @@ server:
 spring:
   application:
     name: "TeamFlow"
+  config:
+    import: classpath:file-storage.yml
   devtools:
     add-properties: false
   profiles:
@@ -34,3 +36,8 @@ management:
         enabled: true
 cors:
   allowed-origins: "http://localhost:4200,http://localhost:8080"
+security:
+  jwt:
+    issuer: ${SECURITY_JWT_ISSUER:teamflow}
+    secret-base64: ${SECURITY_JWT_SECRET_BASE64}
+    access-token-ttl: ${SECURITY_JWT_ACCESS_TOKEN_TTL:PT15M}

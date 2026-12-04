@@ -25,7 +25,7 @@ public class UserApiRest {
     private final RegisterUserUseCase registerUserUseCase;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<UserResponse> registerUser(@RequestParam(name = "registerUserRequest") String registerUserRequest, @RequestParam(name = "userImage") MultipartFile userImage) {
+    public ResponseEntity<UserResponse> registerUser(@RequestParam(name = "registerUserRequest") String registerUserRequest, @RequestParam(name = "userImage", required = false) MultipartFile userImage) {
         RegisterUserRequest request = JsonConverter.toObject(registerUserRequest, RegisterUserRequest.class);
         FileResource fileResource = FileResourceConverter.toFileResource(userImage);
         return ResponseEntity.status(HttpStatus.CREATED).body(

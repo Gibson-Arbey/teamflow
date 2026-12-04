@@ -2,9 +2,9 @@ package co.usecase.user;
 
 import co.model.shared.FileLocation;
 import co.model.shared.FileResource;
-import co.model.shared.gateways.FileResourceRepository;
 import co.model.user.User;
 import co.model.user.gateways.PasswordEncoderRepository;
+import co.model.user.gateways.UserImageRepository;
 import co.model.user.gateways.UserRepository;
 import co.model.user.valueobject.Email;
 import co.model.user.valueobject.Password;
@@ -18,7 +18,7 @@ public class RegisterUserUseCase {
 
     private final UserRepository userRepository;
     private final PasswordEncoderRepository passwordEncoderRepository;
-    private final FileResourceRepository fileResourceRepository;
+    private final UserImageRepository userImageRepository;
 
     public User execute(RegisterUserCommand command, FileResource userImage){
         if(userRepository.existsByEmail(command.email())) {
@@ -31,42 +31,41 @@ public class RegisterUserUseCase {
         Password password = new Password(passwordEncoderRepository.encode(command.password()));
 
         // Guardar la imagen del usuario y obtener la ubicación del archivo
-        FileLocation imageLocation = uploadImage(userImage);
+        String imageLocation = uploadImage(userImage);
 
         try {
+            FileLocation userImageLocation = userImage == null ? null : new FileLocation(imageLocation);
             User user = User.create(
                     command.username(),
                     email,
                     password,
-                    imageLocation
+                    userImageLocation
             );
             return userRepository.save(user);
-        } catch (Exception exception) {
-            deleteUploadedImage(imageLocation, exception);
+        } catch (RuntimeException exception) {
+            if (userImage != null) {
+                deleteUploadedImage(imageLocation, exception);
+            }
             throw exception;
         }
 
     }
 
-    private FileLocation uploadImage(FileResource image) {
+    private String uploadImage(FileResource image) {
         if (image == null) {
             return null;
         }
 
-        String location = fileResourceRepository.upload(image);
-
-        return new FileLocation(location);
+        return userImageRepository.upload(image);
     }
 
-    private void deleteUploadedImage(FileLocation imageLocation, Exception originalException) {
-        if (imageLocation == null) {
-            return;
-        }
-
+    private void deleteUploadedImage(String imageLocation, RuntimeException originalException) {
         try {
-            fileResourceRepository.delete(imageLocation.value());
-        } catch (Exception cleanupException) {
-            originalException.addSuppressed(cleanupException);
+            userImageRepository.delete(imageLocation);
+        } catch (RuntimeException cleanupException) {
+            if (cleanupException != originalException) {
+                originalException.addSuppressed(cleanupException);
+            }
         }
     }
 }
