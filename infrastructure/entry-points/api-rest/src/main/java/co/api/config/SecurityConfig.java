@@ -2,6 +2,7 @@ package co.api.config;
 
 import co.api.config.filter.JwtAuthenticationFilter;
 import co.model.authentication.gateways.AuthenticationTokenValidator;
+import co.model.user.gateways.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +23,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             AuthenticationTokenValidator tokenValidator,
+            UserRepository userRepository,
             AuthenticationEntryPoint authenticationEntryPoint,
             AccessDeniedHandler accessDeniedHandler
     ) throws Exception {
@@ -39,12 +41,13 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/user").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/communities/public").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(
-                        new JwtAuthenticationFilter(tokenValidator, authenticationEntryPoint),
+                        new JwtAuthenticationFilter(tokenValidator, userRepository, authenticationEntryPoint),
                         UsernamePasswordAuthenticationFilter.class
                 );
 

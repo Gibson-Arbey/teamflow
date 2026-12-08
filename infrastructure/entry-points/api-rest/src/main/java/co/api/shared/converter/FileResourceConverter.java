@@ -3,6 +3,9 @@ package co.api.shared.converter;
 import co.model.shared.FileResource;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+
 public class FileResourceConverter {
 
     public static FileResource toFileResource(MultipartFile file) {
@@ -17,8 +20,8 @@ public class FileResourceConverter {
                 file.getContentType(),
                 file.getBytes()
             );
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read uploaded file", e);
         }
     }
 }

@@ -2,6 +2,7 @@ package co.usecase.user;
 
 import co.model.shared.FileLocation;
 import co.model.shared.FileResource;
+import co.model.exception.InvalidFieldException;
 import co.model.user.User;
 import co.model.user.gateways.PasswordEncoderRepository;
 import co.model.user.gateways.UserImageRepository;
@@ -21,12 +22,20 @@ public class RegisterUserUseCase {
     private final UserImageRepository userImageRepository;
 
     public User execute(RegisterUserCommand command, FileResource userImage){
-        if(userRepository.existsByEmail(command.email())) {
-            throw new EmailAlreadyExistsException("User with email " + command.email() + " already exists");
+        if (command == null) {
+            throw new InvalidFieldException("Registration details are required");
         }
-
+        if (command.username() == null || command.username().isBlank()) {
+            throw new InvalidFieldException("Username must not be empty");
+        }
+        if (command.username().length() > 255) {
+            throw new InvalidFieldException("Username must not exceed 255 characters");
+        }
         // Validaciones de dominio
         Email email = new Email(command.email());
+        if (userRepository.existsByEmail(email.value())) {
+            throw new EmailAlreadyExistsException("User with email " + email.value() + " already exists");
+        }
         PasswordPolicy.validate(command.password());
         Password password = new Password(passwordEncoderRepository.encode(command.password()));
 

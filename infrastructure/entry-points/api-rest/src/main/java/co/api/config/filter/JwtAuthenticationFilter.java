@@ -3,6 +3,8 @@ package co.api.config.filter;
 import co.model.authentication.AuthenticatedIdentity;
 import co.model.authentication.exception.AuthenticationTokenValidationException;
 import co.model.authentication.gateways.AuthenticationTokenValidator;
+import co.model.user.gateways.UserRepository;
+import co.model.user.exception.UserStatusLookupException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,11 +19,16 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    private static final Logger LOGGER = Logger.getLogger(JwtAuthenticationFilter.class.getName());
+
     private final AuthenticationTokenValidator tokenValidator;
+    private final UserRepository userRepository;
     private final AuthenticationEntryPoint authenticationEntryPoint;
 
     @Override
@@ -45,6 +52,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             AuthenticatedIdentity identity = tokenValidator.validate(authorizationParts[1]);
+            if (!userRepository.isActive(identity.userId())) {
+                reject(request, response, null);
+                return;
+            }
             UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                     identity,
                     null,
@@ -55,6 +66,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.setContext(context);
         } catch (AuthenticationTokenValidationException exception) {
             reject(request, response, exception);
+            return;
+        } catch (UserStatusLookupException exception) {
+            SecurityContextHolder.clearContext();
+            LOGGER.log(Level.SEVERE, "Could not check the authenticated user's account status", exception);
+            response.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE, "Authentication temporarily unavailable");
             return;
         }
 

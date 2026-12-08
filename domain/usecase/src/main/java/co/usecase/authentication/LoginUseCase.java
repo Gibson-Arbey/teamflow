@@ -2,6 +2,7 @@ package co.usecase.authentication;
 
 import co.model.authentication.Authentication;
 import co.model.authentication.gateways.AuthenticationTokenRepository;
+import co.model.exception.InvalidFieldException;
 import co.model.user.User;
 import co.model.user.UserStatus;
 import co.model.user.gateways.PasswordEncoderRepository;
@@ -19,6 +20,9 @@ public class LoginUseCase {
     private final AuthenticationTokenRepository authenticationTokenRepository;
 
     public Authentication execute(LoginCommand command) {
+        if (command == null) {
+            throw new InvalidFieldException("Login details are required");
+        }
         Email email = new Email(command.email());
         User user = userRepository.findByEmail(email.value());
 

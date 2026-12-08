@@ -2,12 +2,15 @@ package co.api.config;
 
 import co.model.exception.DomainException;
 import co.model.exception.ErrorTypeEnum;
+import co.model.exception.InfrastructureException;
 import co.model.authentication.exception.AuthenticationTokenGenerationException;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -62,6 +65,45 @@ public class HandlerAdvice {
         );
     }
 
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolation(
+            ConstraintViolationException ex,
+            HttpServletRequest request
+    ) {
+        String message = ex.getConstraintViolations().stream()
+                .findFirst()
+                .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
+                .orElse("Request validation failed");
+        return buildProblemDetail("INVALID_REQUEST", ErrorTypeEnum.VALIDATION, message, request);
+    }
+
+    @ExceptionHandler(InfrastructureException.class)
+    public ProblemDetail handleInfrastructureException(
+            InfrastructureException ex,
+            HttpServletRequest request
+    ) {
+        log.error("Infrastructure operation failed", ex);
+        String message = switch (ex.getErrorType()) {
+            case VALIDATION -> "Invalid file or storage request";
+            case CONFLICT -> "The request conflicts with the current state";
+            default -> "A required operation could not be completed";
+        };
+        return buildProblemDetail(ex.getCode(), ex.getErrorType(), message, request);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleUnreadableRequest(
+            HttpMessageNotReadableException ex,
+            HttpServletRequest request
+    ) {
+        return buildProblemDetail(
+                "INVALID_REQUEST",
+                ErrorTypeEnum.VALIDATION,
+                "Request body is invalid",
+                request
+        );
+    }
+
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleGeneric(
             Exception ex,
@@ -70,7 +112,7 @@ public class HandlerAdvice {
 
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                ex.getMessage() != null ? ex.getMessage() : "Unexpected internal server error"
+                "Internal server error"
         );
 
         problemDetail.setTitle("INTERNAL_SERVER_ERROR");

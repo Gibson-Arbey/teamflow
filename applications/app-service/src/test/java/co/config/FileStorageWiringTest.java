@@ -5,6 +5,8 @@ import co.filestorage.adapter.UserImageStorageAdapter;
 import co.filestorage.config.FileStorageProperties;
 import co.model.authentication.gateways.AuthenticationTokenRepository;
 import co.model.authentication.gateways.AuthenticationTokenValidator;
+import co.model.community.gateways.CommunityRepository;
+import co.model.membership.gateways.MembershipRepository;
 import co.model.shared.gateways.FileResourceRepository;
 import co.model.user.gateways.PasswordEncoderRepository;
 import co.model.user.gateways.UserImageRepository;
@@ -64,6 +66,16 @@ class FileStorageWiringTest {
         @Bean
         UserRepository userRepository() {
             return mock(UserRepository.class);
+        }
+
+        @Bean
+        CommunityRepository communityRepository() {
+            return mock(CommunityRepository.class);
+        }
+
+        @Bean
+        MembershipRepository membershipRepository() {
+            return mock(MembershipRepository.class);
         }
 
     }

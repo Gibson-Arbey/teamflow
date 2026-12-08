@@ -4,6 +4,7 @@ import co.model.authentication.AuthenticatedIdentity;
 import co.model.authentication.exception.AuthenticationTokenValidationException;
 import co.model.authentication.exception.AuthenticationTokenValidationException.Reason;
 import co.model.authentication.gateways.AuthenticationTokenValidator;
+import co.model.user.gateways.UserRepository;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -27,8 +28,11 @@ import static org.mockito.Mockito.when;
 class JwtAuthenticationFilterTest {
 
     private final AuthenticationTokenValidator tokenValidator = mock(AuthenticationTokenValidator.class);
+    private final UserRepository userRepository = mock(UserRepository.class);
     private final AuthenticationEntryPoint authenticationEntryPoint = mock(AuthenticationEntryPoint.class);
-    private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter(tokenValidator, authenticationEntryPoint);
+    private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter(
+            tokenValidator, userRepository, authenticationEntryPoint
+    );
 
     @AfterEach
     void clearSecurityContext() {
@@ -57,6 +61,7 @@ class JwtAuthenticationFilterTest {
         request.addHeader("Authorization", "Bearer signed-token");
         MockFilterChain chain = new MockFilterChain();
         when(tokenValidator.validate("signed-token")).thenReturn(new AuthenticatedIdentity(userId));
+        when(userRepository.isActive(userId)).thenReturn(true);
 
         filter.doFilter(request, new MockHttpServletResponse(), chain);
 

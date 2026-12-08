@@ -8,6 +8,7 @@ import co.model.authentication.exception.AuthenticationTokenGenerationException;
 import co.model.authentication.exception.AuthenticationTokenValidationException;
 import co.model.authentication.exception.AuthenticationTokenValidationException.Reason;
 import co.model.authentication.gateways.AuthenticationTokenValidator;
+import co.model.user.gateways.UserRepository;
 import co.usecase.authentication.LoginUseCase;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.AfterAll;
@@ -53,6 +54,7 @@ class JwtSecurityIntegrationTest {
     private static AnnotationConfigWebApplicationContext context;
     private static MockMvc mockMvc;
     private static AuthenticationTokenValidator tokenValidator;
+    private static UserRepository userRepository;
     private static LoginUseCase loginUseCase;
 
     @BeforeAll
@@ -65,6 +67,7 @@ class JwtSecurityIntegrationTest {
         context.register(TestConfiguration.class);
         context.refresh();
         tokenValidator = context.getBean(AuthenticationTokenValidator.class);
+        userRepository = context.getBean(UserRepository.class);
         loginUseCase = context.getBean(LoginUseCase.class);
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .addFilters(context.getBean(FilterChainProxy.class))
@@ -79,7 +82,7 @@ class JwtSecurityIntegrationTest {
 
     @BeforeEach
     void resetMocks() {
-        reset(tokenValidator, loginUseCase);
+        reset(tokenValidator, userRepository, loginUseCase);
     }
 
     @Test
@@ -110,6 +113,7 @@ class JwtSecurityIntegrationTest {
                 .andExpect(status().isUnauthorized());
 
         when(tokenValidator.validate("valid-token")).thenReturn(new AuthenticatedIdentity(USER_ID));
+        when(userRepository.isActive(USER_ID)).thenReturn(true);
         mockMvc.perform(get("/api/protected").header("Authorization", "Bearer valid-token"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(USER_ID.toString()));
@@ -153,6 +157,11 @@ class JwtSecurityIntegrationTest {
         @Bean
         AuthenticationTokenValidator authenticationTokenValidator() {
             return mock(AuthenticationTokenValidator.class);
+        }
+
+        @Bean
+        UserRepository userRepository() {
+            return mock(UserRepository.class);
         }
 
         @Bean

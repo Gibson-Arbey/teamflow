@@ -92,7 +92,8 @@ class FileStorageAdapterTest {
     void userImageAdapterDelegatesWithUserCategory() {
         FileResourceRepository genericRepository = mock(FileResourceRepository.class);
         UserImageRepository userImageRepository = new UserImageStorageAdapter(genericRepository);
-        FileResource file = new FileResource("profile.png", "image/png", new byte[]{1});
+        FileResource file = new FileResource("profile.png", "image/png",
+                new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A});
         String location = "550e8400-e29b-41d4-a716-446655440000.png";
         when(genericRepository.upload(file, FileCategory.USER)).thenReturn(location);
 
