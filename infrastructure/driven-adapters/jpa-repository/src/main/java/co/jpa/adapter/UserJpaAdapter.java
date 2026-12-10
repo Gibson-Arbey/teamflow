@@ -2,7 +2,7 @@ package co.jpa.adapter;
 
 import co.jpa.mapper.UserJpaMapper;
 import co.jpa.repository.UserJpaRepository;
-import co.jpa.repository.UserProfileProjection;
+import co.jpa.projection.UserProfileProjection;
 import co.model.shared.FileLocation;
 import co.model.user.User;
 import co.model.user.UserPublicProfile;

@@ -3,10 +3,7 @@ package co.jpa.entity;
 import co.model.membership.CommunityRole;
 import co.model.membership.MembershipStatus;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -14,6 +11,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "memberships")
@@ -23,11 +21,13 @@ public class MembershipJpaEntity {
     @Column(name = "memb_id", nullable = false, unique = true)
     private UUID id;
 
-    @Column(name = "user_id", nullable = false)
-    private UUID userId;
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private UserJpaEntity user;
 
-    @Column(name = "comm_id", nullable = false)
-    private UUID communityId;
+    @ManyToOne
+    @JoinColumn(name = "comm_id", nullable = false)
+    private CommunityJpaEntity community;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "memb_role", nullable = false)

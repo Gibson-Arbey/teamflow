@@ -47,13 +47,18 @@ public class MembershipJpaAdapter implements MembershipRepository {
     @Override
     public Membership findByUserIdAndCommunityId(UUID userId, UUID communityId) {
         return MembershipJpaMapper.toDomain(
-                membershipJpaRepository.findByUserIdAndCommunityId(userId, communityId)
+                membershipJpaRepository.findByUser_IdAndCommunity_Id(userId, communityId)
         );
     }
 
     @Override
+    public boolean existsByUserIdAndCommunityId(UUID userId, UUID communityId) {
+        return membershipJpaRepository.existsByUser_IdAndCommunity_Id(userId, communityId);
+    }
+
+    @Override
     public List<Membership> findByCommunityIdAndStatus(UUID communityId, MembershipStatus status) {
-        return membershipJpaRepository.findAllByCommunityIdAndStatusOrderByJoinedAtAsc(communityId, status)
+        return membershipJpaRepository.findAllByCommunity_IdAndStatusOrderByJoinedAtAsc(communityId, status)
                 .stream()
                 .map(MembershipJpaMapper::toDomain)
                 .toList();

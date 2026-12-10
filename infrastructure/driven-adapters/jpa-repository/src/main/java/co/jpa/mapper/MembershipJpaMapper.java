@@ -1,6 +1,8 @@
 package co.jpa.mapper;
 
+import co.jpa.entity.CommunityJpaEntity;
 import co.jpa.entity.MembershipJpaEntity;
+import co.jpa.entity.UserJpaEntity;
 import co.model.membership.Membership;
 
 public class MembershipJpaMapper {
@@ -12,8 +14,8 @@ public class MembershipJpaMapper {
 
         return Membership.restore(
                 entity.getId(),
-                entity.getUserId(),
-                entity.getCommunityId(),
+                entity.getUser().getId(),
+                entity.getCommunity().getId(),
                 entity.getRole(),
                 entity.getStatus(),
                 entity.getJoinedAt()
@@ -27,8 +29,8 @@ public class MembershipJpaMapper {
 
         return new MembershipJpaEntity(
                 membership.getId(),
-                membership.getUserId(),
-                membership.getCommunityId(),
+                UserJpaEntity.builder().id(membership.getUserId()).build(),
+                CommunityJpaEntity.builder().id(membership.getCommunityId()).build(),
                 membership.getRole(),
                 membership.getStatus(),
                 membership.getJoinedAt()

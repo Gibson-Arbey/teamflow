@@ -1,4 +1,4 @@
-package co.jpa.repository;
+package co.jpa.projection;
 
 import java.util.UUID;
 

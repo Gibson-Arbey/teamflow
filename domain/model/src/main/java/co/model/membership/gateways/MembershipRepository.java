@@ -14,5 +14,7 @@ public interface MembershipRepository {
 
     Membership findByUserIdAndCommunityId(UUID userId, UUID communityId);
 
+    boolean existsByUserIdAndCommunityId(UUID userId, UUID communityId);
+
     List<Membership> findByCommunityIdAndStatus(UUID communityId, MembershipStatus status);
 }
