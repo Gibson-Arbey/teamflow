@@ -8,6 +8,6 @@ import java.util.UUID;
 
 public interface RoomMembershipJpaRepository extends JpaRepository<RoomMembershipJpaEntity, UUID> {
 
-    @EntityGraph(attributePaths = {"room", "user"})
-    RoomMembershipJpaEntity findByRoom_IdAndUser_Id(UUID roomId, UUID userId);
+    @EntityGraph(attributePaths = {"room", "membership", "membership.user", "membership.community"})
+    RoomMembershipJpaEntity findByRoom_IdAndMembership_User_Id(UUID roomId, UUID userId);
 }

@@ -12,8 +12,10 @@ public final class RoomMembershipResponseMapper {
         return new RoomMembershipResponse(
                 membership.getId(),
                 membership.getRoomId(),
-                membership.getUserId(),
+                membership.getMembership().getId(),
+                membership.getMembership().getUserId(),
                 membership.getStatus(),
+                membership.getCreatedAt(),
                 membership.getJoinedAt(),
                 membership.getLeftAt()
         );

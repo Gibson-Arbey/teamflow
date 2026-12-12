@@ -35,20 +35,35 @@ public class JoinRoomUseCase {
                 room.getCommunityId()
         );
         if (membership == null || membership.getStatus() != MembershipStatus.ACTIVE) {
-            throw new RoomAccessDeniedException();
+            throw new RoomAccessDeniedException("You are not allowed to join this room");
         }
 
         if (room.getStatus() != RoomStatus.ACTIVE) {
             throw new RoomUnavailableException();
         }
 
-        if (room.getType() == RoomType.PRIVATE && !room.getUserId().equals(userId)) {
-            throw new RoomAccessDeniedException();
+        RoomMembership existingMembership = roomMembershipRepository.findByRoomIdAndUserId(roomId, userId);
+
+        if (room.getType() == RoomType.PRIVATE) {
+            if (existingMembership == null) {
+                if (!room.getUserId().equals(userId)) {
+                    throw new RoomAccessDeniedException("An invitation is required to join this private room");
+                }
+                return roomMembershipRepository.save(RoomMembership.create(roomId, membership));
+            }
+
+            if (existingMembership.getStatus() == RoomMembershipStatus.PENDING) {
+                return roomMembershipRepository.save(existingMembership.acceptInvitation());
+            }
+
+            if (existingMembership.getStatus() == RoomMembershipStatus.LEFT
+                    && !room.getUserId().equals(userId)) {
+                throw new RoomAccessDeniedException("A new invitation is required to rejoin this private room");
+            }
         }
 
-        RoomMembership existingMembership = roomMembershipRepository.findByRoomIdAndUserId(roomId, userId);
         if (existingMembership == null) {
-            return roomMembershipRepository.save(RoomMembership.create(roomId, userId));
+            return roomMembershipRepository.save(RoomMembership.create(roomId, membership));
         }
 
         if (existingMembership.getStatus() == RoomMembershipStatus.LEFT) {

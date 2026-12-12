@@ -12,6 +12,8 @@ public interface RoomRepository {
 
     Room findById(UUID roomId);
 
+    boolean existsById(UUID roomId);
+
     void updateRoomStatus(UUID roomId, RoomStatus status);
 
     List<Room> getAllByCriteria(UUID communityId, String name, RoomStatus status);

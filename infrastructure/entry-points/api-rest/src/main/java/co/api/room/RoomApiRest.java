@@ -5,6 +5,7 @@ import co.api.room.mapper.RoomRequestMapper;
 import co.api.room.mapper.RoomMembershipResponseMapper;
 import co.api.room.mapper.RoomResponseMapper;
 import co.api.room.request.CreateRoomRequest;
+import co.api.room.request.SendRoomInvitationRequest;
 import co.api.room.response.RoomMembershipResponse;
 import co.api.room.response.RoomResponse;
 import co.model.authentication.AuthenticatedIdentity;
@@ -14,6 +15,7 @@ import co.usecase.room.GetAllRoomByCriteriaUseCase;
 import co.usecase.room.CreateRoomUseCase;
 import co.usecase.room.JoinRoomUseCase;
 import co.usecase.room.LeaveRoomUseCase;
+import co.usecase.room.SendRequestJoinUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -33,6 +35,7 @@ public class RoomApiRest {
     private final GetAllRoomByCriteriaUseCase getAllRoomByCriteriaUseCase;
     private final JoinRoomUseCase joinRoomUseCase;
     private final LeaveRoomUseCase leaveRoomUseCase;
+    private final SendRequestJoinUseCase sendRequestJoinUseCase;
 
     @PostMapping
     public ResponseEntity<RoomResponse> createRoom(
@@ -72,7 +75,22 @@ public class RoomApiRest {
             @PathVariable UUID roomId
     ) {
         RoomMembership membership = joinRoomUseCase.execute(roomId, identity.userId());
-        return ResponseEntity.ok(RoomMembershipResponseMapper.toResponse(membership));
+        return ResponseEntity.status(HttpStatus.CREATED).body(RoomMembershipResponseMapper.toResponse(membership));
+    }
+
+    @PostMapping("/{roomId}/invitations")
+    public ResponseEntity<RoomMembershipResponse> inviteToPrivateRoom(
+            @AuthenticationPrincipal AuthenticatedIdentity identity,
+            @PathVariable UUID roomId,
+            @Valid @RequestBody SendRoomInvitationRequest request
+    ) {
+        RoomMembership invitation = sendRequestJoinUseCase.execute(
+                roomId,
+                request.userId(),
+                identity.userId()
+        );
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(RoomMembershipResponseMapper.toResponse(invitation));
     }
 
     @DeleteMapping("/{roomId}/memberships/me")
@@ -81,6 +99,6 @@ public class RoomApiRest {
             @PathVariable UUID roomId
     ) {
         leaveRoomUseCase.execute(roomId, identity.userId());
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

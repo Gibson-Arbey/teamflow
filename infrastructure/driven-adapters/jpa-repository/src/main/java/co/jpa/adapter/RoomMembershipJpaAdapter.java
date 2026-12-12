@@ -21,7 +21,7 @@ public class RoomMembershipJpaAdapter implements RoomMembershipRepository {
     @Override
     public RoomMembership findByRoomIdAndUserId(UUID roomId, UUID userId) {
         return RoomMembershipJpaMapper.toDomain(
-                roomMembershipJpaRepository.findByRoom_IdAndUser_Id(roomId, userId)
+                roomMembershipJpaRepository.findByRoom_IdAndMembership_User_Id(roomId, userId)
         );
     }
 

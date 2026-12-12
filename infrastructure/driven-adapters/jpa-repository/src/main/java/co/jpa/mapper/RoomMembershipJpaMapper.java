@@ -2,7 +2,8 @@ package co.jpa.mapper;
 
 import co.jpa.entity.RoomJpaEntity;
 import co.jpa.entity.RoomMembershipJpaEntity;
-import co.jpa.entity.UserJpaEntity;
+import co.jpa.entity.MembershipJpaEntity;
+import co.jpa.mapper.MembershipJpaMapper;
 import co.model.room.RoomMembership;
 
 public final class RoomMembershipJpaMapper {
@@ -18,8 +19,9 @@ public final class RoomMembershipJpaMapper {
         return RoomMembership.restore(
                 entity.getId(),
                 entity.getRoom().getId(),
-                entity.getUser().getId(),
+                MembershipJpaMapper.toDomain(entity.getMembership()),
                 entity.getStatus(),
+                entity.getCreatedAt(),
                 entity.getJoinedAt(),
                 entity.getLeftAt()
         );
@@ -33,8 +35,9 @@ public final class RoomMembershipJpaMapper {
         return RoomMembershipJpaEntity.builder()
                 .id(membership.getId())
                 .room(RoomJpaEntity.builder().id(membership.getRoomId()).build())
-                .user(UserJpaEntity.builder().id(membership.getUserId()).build())
+                .membership(MembershipJpaEntity.builder().id(membership.getMembership().getId()).build())
                 .status(membership.getStatus())
+                .createdAt(membership.getCreatedAt())
                 .joinedAt(membership.getJoinedAt())
                 .leftAt(membership.getLeftAt())
                 .build();

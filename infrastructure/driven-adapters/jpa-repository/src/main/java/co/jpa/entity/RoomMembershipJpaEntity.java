@@ -16,8 +16,8 @@ import java.util.UUID;
 @Table(
         name = "room_memberships",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_room_memberships_room_user",
-                columnNames = {"room_id", "user_id"}
+                name = "uk_room_memberships_room_membership",
+                columnNames = {"room_id", "memb_id"}
         )
 )
 public class RoomMembershipJpaEntity {
@@ -31,14 +31,17 @@ public class RoomMembershipJpaEntity {
     private RoomJpaEntity room;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private UserJpaEntity user;
+    @JoinColumn(name = "memb_id", nullable = false)
+    private MembershipJpaEntity membership;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "rmemb_status", nullable = false)
     private RoomMembershipStatus status;
 
-    @Column(name = "rmemb_joinedat", nullable = false)
+    @Column(name = "rmemb_createdat", nullable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "rmemb_joinedat")
     private LocalDateTime joinedAt;
 
     @Column(name = "rmemb_leftat")

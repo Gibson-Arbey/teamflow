@@ -33,6 +33,11 @@ public class RoomJpaAdapter implements RoomRepository {
     }
 
     @Override
+    public boolean existsById(UUID roomId) {
+        return roomJpaRepository.existsById(roomId);
+    }
+
+    @Override
     @Transactional
     public void updateRoomStatus(UUID roomId, RoomStatus status) {
         roomJpaRepository.updateStatusById(roomId, status);
