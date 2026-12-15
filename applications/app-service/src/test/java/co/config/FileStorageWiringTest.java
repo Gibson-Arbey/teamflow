@@ -7,6 +7,8 @@ import co.model.authentication.gateways.AuthenticationTokenRepository;
 import co.model.authentication.gateways.AuthenticationTokenValidator;
 import co.model.community.gateways.CommunityRepository;
 import co.model.membership.gateways.MembershipRepository;
+import co.model.room.gateways.RoomMembershipRepository;
+import co.model.room.gateways.RoomRepository;
 import co.model.shared.gateways.FileResourceRepository;
 import co.model.user.gateways.PasswordEncoderRepository;
 import co.model.user.gateways.UserImageRepository;
@@ -76,6 +78,16 @@ class FileStorageWiringTest {
         @Bean
         MembershipRepository membershipRepository() {
             return mock(MembershipRepository.class);
+        }
+
+        @Bean
+        RoomRepository roomRepository() {
+            return mock(RoomRepository.class);
+        }
+
+        @Bean
+        RoomMembershipRepository roomMembershipRepository() {
+            return mock(RoomMembershipRepository.class);
         }
 
     }

@@ -1,6 +1,6 @@
-package co.api.config;
+package co.api.security;
 
-import co.api.config.filter.JwtAuthenticationFilter;
+import co.api.security.filter.JwtAuthenticationFilter;
 import co.model.authentication.gateways.AuthenticationTokenValidator;
 import co.model.user.gateways.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
@@ -42,6 +42,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/user").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/communities/public").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/rooms/*/events").authenticated()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
                         .anyRequest().authenticated()

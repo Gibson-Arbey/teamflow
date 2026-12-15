@@ -1,7 +1,8 @@
 package co.api.config;
 
 import co.api.authentication.AuthenticationApiRest;
-import co.api.config.filter.JwtAuthenticationFilter;
+import co.api.security.CorsConfig;
+import co.api.security.SecurityConfig;
 import co.model.authentication.AuthenticatedIdentity;
 import co.model.authentication.Authentication;
 import co.model.authentication.exception.AuthenticationTokenGenerationException;
@@ -26,6 +27,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.FilterChainProxy;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -120,6 +122,25 @@ class JwtSecurityIntegrationTest {
     }
 
     @Test
+    void roomEventStreamRequiresTheSameBearerAuthentication() throws Exception {
+        mockMvc.perform(get("/api/rooms/" + UUID.randomUUID() + "/events"))
+                .andExpect(status().isUnauthorized());
+
+        when(tokenValidator.validate("valid-token")).thenReturn(new AuthenticatedIdentity(USER_ID));
+        when(userRepository.isActive(USER_ID)).thenReturn(true);
+
+        mockMvc.perform(get("/api/rooms/" + UUID.randomUUID() + "/events")
+                        .header("Authorization", "Bearer valid-token"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("authorized"));
+    }
+
+    @Test
+    void registersOnlyOneSecurityFilterChain() {
+        assertEquals(1, context.getBeansOfType(SecurityFilterChain.class).size());
+    }
+
+    @Test
     void accessDeniedResponseDoesNotExposeAuthorizationDetails() throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
         AccessDeniedHandler handler = context.getBean(AccessDeniedHandler.class);
@@ -183,6 +204,11 @@ class JwtSecurityIntegrationTest {
             AuthenticatedIdentity identity = (AuthenticatedIdentity)
                     SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             return identity.userId().toString();
+        }
+
+        @GetMapping(path = "/api/rooms/{roomId}/events", version = ApiPath.V1)
+        String roomEvents() {
+            return "authorized";
         }
     }
 }

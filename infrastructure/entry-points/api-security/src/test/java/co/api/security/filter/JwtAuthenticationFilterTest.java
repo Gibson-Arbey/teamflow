@@ -1,4 +1,4 @@
-package co.api.config.filter;
+package co.api.security.filter;
 
 import co.model.authentication.AuthenticatedIdentity;
 import co.model.authentication.exception.AuthenticationTokenValidationException;

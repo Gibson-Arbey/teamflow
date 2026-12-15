@@ -1,4 +1,4 @@
-package co.api.config;
+package co.api.security;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

@@ -1,4 +1,4 @@
-package co.api.config;
+package co.api.security;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;

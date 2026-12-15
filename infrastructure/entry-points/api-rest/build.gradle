@@ -1,8 +1,11 @@
 dependencies {
+    implementation project(':model')
+    implementation project(':usecase')
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
-    implementation 'org.springframework.boot:spring-boot-starter-security'
-    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'org.springframework.security:spring-security-core'
     implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    testImplementation project(':api-security')
+    testImplementation 'org.springframework.boot:spring-boot-starter-security'
 }

@@ -1,4 +1,4 @@
-package co.api.config;
+package co.api.security;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
